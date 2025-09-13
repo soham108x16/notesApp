@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tasks</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen p-6">
+
+  <!-- Form -->
+  <div class="max-w-lg mb-8">
+    <form action="/create" method="POST" class="bg-gray-800 p-6 rounded-2xl shadow-md">
+      <h2 class="text-2xl font-bold mb-4 text-white">Create a Task</h2>
+
+      <!-- Title -->
+      <div class="mb-4">
+        <label for="title" class="block text-sm font-medium text-gray-300">Title</label>
+        <input type="text" id="title" name="title" required
+          class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 text-white shadow-sm focus:border-indigo-400 focus:ring-indigo-400 p-2">
+      </div>
+
+      <!-- Description -->
+      <div class="mb-4">
+        <label for="description" class="block text-sm font-medium text-gray-300">Description</label>
+        <textarea id="description" name="description" rows="3" required
+          class="mt-1 block w-full rounded-lg border border-gray-600 bg-gray-700 text-white shadow-sm focus:border-indigo-400 focus:ring-indigo-400 p-2"></textarea>
+      </div>
+
+      <!-- Submit -->
+      <button type="submit"
+        class="w-full bg-indigo-600 text-white py-2 px-4 rounded-lg font-semibold hover:bg-indigo-700 transition">
+        Submit
+      </button>
+    </form>
+  </div>
+
+  <!-- Cards -->
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <% if (files && files.length > 0) { %>
+      <% files.forEach((file) => { %>
+        <div class="task w-full px-4 py-5 rounded-2xl bg-gray-800 shadow-md">
+          <!-- File name -->
+          <h2 class="text-lg font-semibold text-white mb-2 break-words">
+            <%= file %>
+          </h2>
+
+          <!-- Expandable description -->
+          <div class="flex items-center justify-between mb-4">
+            <a class="cursor-pointer text-indigo-400 hover:text-indigo-300 font-medium"
+            href="/file/<%= file %>">
+              Read More
+            </a>
+            <a class="text-zinc-600" href="/edit/<%= file%>">edit</a>
+          </div>
+        </div>
+      <% }) %>
+    <% } else { %>
+      <p class="text-gray-400">No tasks created yet.</p>
+    <% } %>
+  </div>
+
+</body>
+</html>

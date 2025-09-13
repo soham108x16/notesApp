@@ -1,0 +1,470 @@
+import React, { useState } from 'react';
+import { Heart, Users, Utensils, BookOpen, Leaf } from 'lucide-react';
+
+const ISKCONDonation = () => {
+  const [selectedCause, setSelectedCause] = useState('');
+  const [donationType, setDonationType] = useState('one-time');
+  const [amount, setAmount] = useState('');
+  const [customAmount, setCustomAmount] = useState('');
+  const [donorInfo, setDonorInfo] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    profession: '',
+    company: '',
+    address: '',
+    pincode: '',
+    pan: ''
+  });
+
+  const causes = [
+    {
+      id: 'food-distribution',
+      title: 'Action Against Hunger',
+      subtitle: 'Free Food Distribution',
+      description: 'Help us provide nutritious meals to those in need',
+      icon: <Utensils className="w-8 h-8 text-white" />,
+      image: 'https://images.unsplash.com/photo-1593113598332-cd288d649433?w=500&h=300&fit=crop'
+    },
+    {
+      id: 'mid-day-meal',
+      title: 'Mid Day Meal',
+      subtitle: 'Nutrition for Children',
+      description: 'Support nutritious meals for school children',
+      icon: <Heart className="w-8 h-8 text-white" />,
+      image: 'https://images.unsplash.com/photo-1497486751825-1233686d5d80?w=500&h=300&fit=crop'
+    },
+    {
+      id: 'cow-care',
+      title: 'Cow Care & Protection',
+      subtitle: 'Goshala Support',
+      description: 'Help us care for and protect sacred cows',
+      icon: <Leaf className="w-8 h-8 text-white" />,
+      image: 'https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=500&h=300&fit=crop'
+    },
+    {
+      id: 'anti-addiction',
+      title: 'Anti-Addiction Program',
+      subtitle: 'Rehabilitation Support',
+      description: 'Support rehabilitation and recovery programs',
+      icon: <Users className="w-8 h-8 text-white" />,
+      image: 'https://images.unsplash.com/photo-1559027615-cd4628902d4a?w=500&h=300&fit=crop'
+    },
+    {
+      id: 'youth-empowerment',
+      title: 'Youth Empowerment',
+      subtitle: 'Education & Skills',
+      description: 'Empower youth with education and life skills',
+      icon: <BookOpen className="w-8 h-8 text-white" />,
+      image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=500&h=300&fit=crop'
+    }
+  ];
+
+  const subscriptionPlans = [
+    { value: '501', label: 'Monthly ₹501 for 1 year', total: '₹ 501.00' },
+    { value: '1001', label: 'Monthly ₹1001 for 1 year', total: '₹ 1,001.00' },
+    { value: '5001', label: 'Monthly ₹5001 for 1 year', total: '₹ 5,001.00' },
+    { value: '10000', label: 'Monthly ₹10000 for 1year', total: '₹ 10,000.00' }
+  ];
+
+  const corporatePartners = [
+    { name: 'Microsoft', logo: 'https://img.shields.io/badge/Microsoft-0078D4?style=for-the-badge&logo=microsoft&logoColor=white' },
+    { name: 'JSW', logo: 'https://via.placeholder.com/120x60/1E40AF/white?text=JSW' },
+    { name: 'SKODA', logo: 'https://via.placeholder.com/120x60/4ADE80/white?text=SKODA' },
+    { name: 'IDBI Bank', logo: 'https://via.placeholder.com/120x60/059669/white?text=IDBI' },
+    { name: 'Piramal', logo: 'https://via.placeholder.com/120x60/DC2626/white?text=Piramal' },
+    { name: 'SBI Mutual Fund', logo: 'https://via.placeholder.com/120x60/2563EB/white?text=SBI+MF' },
+    { name: 'DBI Bank', logo: 'https://via.placeholder.com/120x60/7C3AED/white?text=DBI' },
+    { name: 'Hershey', logo: 'https://via.placeholder.com/120x60/92400E/white?text=Hershey' },
+    { name: 'Aditya Birla', logo: 'https://via.placeholder.com/120x60/EA580C/white?text=Aditya' },
+    { name: 'Kotak', logo: 'https://via.placeholder.com/120x60/0891B2/white?text=Kotak' }
+  ];
+
+  const handleInputChange = (field, value) => {
+    setDonorInfo(prev => ({
+      ...prev,
+      [field]: value
+    }));
+  };
+
+  const handleDonate = () => {
+    const donationAmount = customAmount || amount;
+    if (!donationAmount || !selectedCause) {
+      alert('Please select a cause and amount');
+      return;
+    }
+
+    // Razorpay integration
+    const options = {
+      key: 'rzp_test_1234567890', // Replace with your Razorpay key
+      amount: parseFloat(donationAmount) * 100, // Amount in paise
+      currency: 'INR',
+      name: 'ISKCON Donation',
+      description: causes.find(c => c.id === selectedCause)?.title || 'Donation',
+      image: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTIwIDQwQzMxLjA0NTcgNDAgNDAgMzEuMDQ1NyA0MCAyMEM0MCA4Ljk1NDMgMzEuMDQ1NyAwIDIwIDBDOC45NTQzIDAgMCA4Ljk1NDMgMCAyMEMwIDMxLjA0NTcgOC45NTQzIDQwIDIwIDQwWiIgZmlsbD0iIzY2NjZGRiIvPgo8L3N2Zz4K',
+      handler: function(response) {
+        alert(`Payment successful! Payment ID: ${response.razorpay_payment_id}`);
+        console.log('Payment Success:', response);
+      },
+      prefill: {
+        name: donorInfo.name,
+        email: donorInfo.email,
+        contact: donorInfo.phone
+      },
+      notes: {
+        cause: selectedCause,
+        donation_type: donationType
+      },
+      theme: {
+        color: '#F59E0B'
+      }
+    };
+
+    if (window.Razorpay) {
+      const rzp = new window.Razorpay(options);
+      rzp.open();
+    } else {
+      // Fallback for demo
+      alert(`Demo: Would process ₹${donationAmount} donation for ${causes.find(c => c.id === selectedCause)?.title}`);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-orange-50 to-white">
+      {/* Header */}
+      <nav className="bg-white shadow-lg sticky top-0 z-50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            <div className="flex items-center space-x-2">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-full flex items-center justify-center">
+                <Heart className="w-6 h-6 text-white" />
+              </div>
+              <span className="text-xl font-bold text-gray-800">ISKCON</span>
+            </div>
+            <div className="hidden md:flex space-x-8">
+              <a href="#" className="text-gray-600 hover:text-orange-600 font-medium">Home</a>
+              <a href="#" className="text-gray-600 hover:text-orange-600 font-medium">Causes</a>
+              <a href="#" className="text-gray-600 hover:text-orange-600 font-medium">Corporate</a>
+              <a href="#" className="text-gray-600 hover:text-orange-600 font-medium">Solutions</a>
+              <a href="#" className="text-gray-600 hover:text-orange-600 font-medium">About Us</a>
+              <a href="#" className="text-gray-600 hover:text-orange-600 font-medium">Contact</a>
+            </div>
+            <button
+              onClick={() => {
+                // Quick donate with default amount
+                const defaultAmount = '1001';
+                redirectToRazorpay(defaultAmount, 'general', 'General Donation');
+              }}
+              className="bg-gradient-to-r from-pink-500 to-pink-600 text-white px-6 py-2 rounded-full font-semibold hover:from-pink-600 hover:to-pink-700 transition-all"
+            >
+              Donate
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      {/* Hero Section */}
+      <div className="bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 text-white py-20">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          <h1 className="text-5xl font-bold mb-6">HELP US CHANGE THE WORLD</h1>
+          <p className="text-xl mb-2">BE PART OF THE CHANGE - DONATE NOW</p>
+          <div className="flex justify-center">
+            <div className="border-b-2 border-dotted border-white w-64"></div>
+          </div>
+          <h2 className="text-4xl font-bold mt-8">IN GIVING WE RECEIVE</h2>
+          <div className="flex justify-center mt-4">
+            <div className="border-b-2 border-dotted border-white w-64"></div>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        <div className="grid lg:grid-cols-3 gap-8">
+          {/* Left Column - Donation Options */}
+          <div className="lg:col-span-2">
+            {/* Donation Type Selection */}
+            <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
+              <div className="flex space-x-1 mb-6">
+                <button
+                  onClick={() => setDonationType('subscription')}
+                  className={`px-6 py-2 rounded-l-lg font-medium ${
+                    donationType === 'subscription'
+                      ? 'bg-purple-600 text-white'
+                      : 'bg-gray-200 text-gray-600'
+                  }`}
+                >
+                  Subscription
+                </button>
+                <button
+                  onClick={() => setDonationType('one-time')}
+                  className={`px-6 py-2 rounded-r-lg font-medium ${
+                    donationType === 'one-time'
+                      ? 'bg-purple-600 text-white'
+                      : 'bg-gray-200 text-gray-600'
+                  }`}
+                >
+                  One-Time
+                </button>
+              </div>
+
+              {donationType === 'subscription' ? (
+                <div className="space-y-3">
+                  {subscriptionPlans.map((plan) => (
+                    <label key={plan.value} className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="subscription"
+                        value={plan.value}
+                        onChange={(e) => setAmount(e.target.value)}
+                        className="text-orange-500"
+                      />
+                      <div className="flex-1">
+                        <div className="font-medium text-gray-800">{plan.label}</div>
+                        <div className="text-lg font-bold text-orange-600">{plan.total}</div>
+                        <div className="text-sm text-gray-500">Frequency: Monthly</div>
+                      </div>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                  {['501', '1001', '2501', '5001'].map((amt) => (
+                    <button
+                      key={amt}
+                      onClick={() => setAmount(amt)}
+                      className={`p-4 border-2 rounded-lg font-bold text-lg ${
+                        amount === amt
+                          ? 'border-orange-500 bg-orange-50 text-orange-600'
+                          : 'border-gray-200 hover:border-orange-300'
+                      }`}
+                    >
+                      ₹{amt}
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="mt-4">
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Custom Amount
+                </label>
+                <input
+                  type="number"
+                  value={customAmount}
+                  onChange={(e) => setCustomAmount(e.target.value)}
+                  placeholder="Enter custom amount"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            {/* Causes Grid */}
+            <div className="grid md:grid-cols-2 gap-6">
+              {causes.map((cause) => (
+                <div
+                  key={cause.id}
+                  onClick={() => setSelectedCause(cause.id)}
+                  className={`relative bg-white rounded-xl shadow-lg overflow-hidden cursor-pointer transform transition-all hover:scale-105 ${
+                    selectedCause === cause.id ? 'ring-4 ring-orange-500' : ''
+                  }`}
+                >
+                  <div className="relative h-48">
+                    <img
+                      src={cause.image}
+                      alt={cause.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black bg-opacity-40 flex items-end">
+                      <div className="p-4 text-white">
+                        <div className="flex items-center space-x-2 mb-2">
+                          {cause.icon}
+                        </div>
+                        <h3 className="text-xl font-bold">{cause.title}</h3>
+                        <p className="text-sm opacity-90">{cause.subtitle}</p>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-4">
+                    <p className="text-gray-600 mb-4">{cause.description}</p>
+                    <button className="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 rounded-lg font-semibold hover:from-orange-600 hover:to-orange-700 transition-all">
+                      DONATE
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right Column - Payment Details */}
+          <div className="bg-white rounded-xl shadow-lg p-6 h-fit sticky top-24">
+            <h3 className="text-xl font-bold text-gray-800 mb-6">Payment Details</h3>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Donation Cause
+                </label>
+                <select
+                  value={selectedCause}
+                  onChange={(e) => setSelectedCause(e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                >
+                  <option value="">--Select--</option>
+                  {causes.map(cause => (
+                    <option key={cause.id} value={cause.id}>{cause.title}</option>
+                  ))}
+                </select>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Name</label>
+                <input
+                  type="text"
+                  value={donorInfo.name}
+                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                <input
+                  type="email"
+                  value={donorInfo.email}
+                  onChange={(e) => handleInputChange('email', e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Phone</label>
+                <input
+                  type="tel"
+                  value={donorInfo.phone}
+                  onChange={(e) => handleInputChange('phone', e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Your Profession</label>
+                <textarea
+                  value={donorInfo.profession}
+                  onChange={(e) => handleInputChange('profession', e.target.value)}
+                  rows="3"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 resize-none"
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Your Working Company Name if any
+                </label>
+                <textarea
+                  value={donorInfo.company}
+                  onChange={(e) => handleInputChange('company', e.target.value)}
+                  rows="3"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 resize-none"
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                <textarea
+                  value={donorInfo.address}
+                  onChange={(e) => handleInputChange('address', e.target.value)}
+                  rows="3"
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 resize-none"
+                ></textarea>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">PINCODE</label>
+                <input
+                  type="text"
+                  value={donorInfo.pincode}
+                  onChange={(e) => handleInputChange('pincode', e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  PAN Number (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={donorInfo.pan}
+                  onChange={(e) => handleInputChange('pan', e.target.value)}
+                  className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500"
+                />
+              </div>
+
+
+            </div>
+          </div>
+        </div>
+
+        {/* Corporate Partners */}
+        <div className="mt-16">
+          <h2 className="text-3xl font-bold text-center text-gray-800 mb-8">Our Corporate Partners</h2>
+          <div className="grid grid-cols-2 md:grid-cols-5 gap-6">
+            {corporatePartners.map((partner, index) => (
+              <div key={index} className="bg-white p-4 rounded-lg shadow-md flex items-center justify-center hover:shadow-lg transition-shadow">
+                <img 
+                  src={partner.logo} 
+                  alt={partner.name}
+                  className="max-h-12 w-auto"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="bg-gray-800 text-white py-12 mt-16">
+        <div className="max-w-7xl mx-auto px-4">
+          <div className="grid md:grid-cols-3 gap-8">
+            <div>
+              <div className="flex items-center space-x-2 mb-4">
+                <Heart className="w-8 h-8 text-orange-500" />
+                <span className="text-xl font-bold">ISKCON</span>
+              </div>
+              <p className="text-gray-300">
+                Transforming lives through spiritual wisdom and selfless service.
+              </p>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold mb-4">About Us</h3>
+              <ul className="space-y-2 text-gray-300">
+                <li><a href="#" className="hover:text-orange-500">About</a></li>
+                <li><a href="#" className="hover:text-orange-500">Mission</a></li>
+                <li><a href="#" className="hover:text-orange-500">Vision</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold mb-4">Get Subscribed!</h3>
+              <p className="text-gray-300 mb-4">Don't miss our future updates. Get Subscribed Today!</p>
+              <div className="flex">
+                <input
+                  type="email"
+                  placeholder="Enter your email"
+                  className="flex-1 px-4 py-2 rounded-l-lg text-gray-800"
+                />
+                <button className="bg-orange-500 hover:bg-orange-600 px-6 py-2 rounded-r-lg font-semibold transition-colors">
+                  Subscribe
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {/* Add Razorpay Script */}
+      <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    </div>
+  );
+};
+
+export default ISKCONDonation;
